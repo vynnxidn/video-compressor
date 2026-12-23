@@ -6,7 +6,7 @@ Kompres video jadi jauh lebih ringan pakai **Node.js + FFmpeg** — lewat Web UI
 
 ## Fitur
 
-- 📤 Upload via klik / drag & drop (MP4, MOV, MKV, WebM, AVI — maks 2 GB)
+- 📤 Upload via klik / drag & drop (MP4, MOV, MKV, WebM, AVI — tanpa batas ukuran, patokannya ruang disk kosong)
 - 🎚️ 3 level kompresi: Ringan / Seimbang / Kecil Banget
 - 📐 Pilihan resolusi maksimum: Original / 1080p / 720p / 480p
 - 📊 Progress bar realtime + info hemat berapa persen
@@ -134,7 +134,7 @@ curl http://localhost:3000/api/jobs/16832bfe5fe5
 |---------|--------|
 | `FFmpeg gagal...` / health `ffmpeg: false` | FFmpeg belum terinstall — lihat bagian Syarat di atas |
 | Port 3000 sudah dipakai | Jalankan dengan port lain: `PORT=8080 npm start` |
-| Upload ditolak | Pastikan file-nya video (MP4/MOV/MKV/WebM/AVI) dan < 2 GB |
+| Upload ditolak | Pastikan file-nya video (MP4/MOV/MKV/WebM/AVI) dan ruang disk kosong masih cukup (file asli + hasilnya disimpan sementara) |
 | Hasil masih besar | Pakai preset **Kecil Banget** + resolusi **480p** |
 | Hasil terlalu burik | Pakai preset **Ringan** + resolusi lebih tinggi |
 | Lupa matikan server | Tekan `Ctrl+C` di terminal yang menjalankan `npm start` |

@@ -78,7 +78,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: 2 * 1024 * 1024 * 1024 }, // max 2 GB
+  limits: { fileSize: Infinity }, // tanpa batas ukuran — patokan akhirnya hanya ruang disk yang kosong
   fileFilter: (req, file, cb) => {
     const ok = /video|octet-stream/.test(file.mimetype) || /\.(mp4|mov|mkv|webm|avi|m4v)$/i.test(file.originalname);
     cb(ok ? null : new Error('File harus video (mp4/mov/mkv/webm/avi)'), ok);
