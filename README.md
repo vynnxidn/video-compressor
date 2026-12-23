@@ -4,6 +4,12 @@ Kompres video jadi jauh lebih ringan pakai **Node.js + FFmpeg** — lewat Web UI
 
 > 🔊 **Suaranya tetap dipertahankan!** Audio di-encode ulang ke AAC stereo biar kompatibel di semua player dan ukurannya ikut kecil.
 
+## Screenshot
+
+![Screenshot aplikasi Video Compressor](docs/screenshot.png)
+
+_Hasil kompresan nyata: video 450,1 MB → 17,9 MB (hemat 96%), suara tetap ada._
+
 ## Fitur
 
 - 📤 Upload via klik / drag & drop (MP4, MOV, MKV, WebM, AVI — tanpa batas ukuran, patokannya ruang disk kosong)
@@ -104,6 +110,8 @@ video-compressor/
 │   └── index.html       # Web UI: drag & drop, pilihan preset, progress bar
 ├── uploads/             # File asli (sementara, otomatis dibersihkan)
 ├── outputs/             # Hasil video yang sudah dikompresi
+├── docs/
+│   └── screenshot.png   # Screenshot aplikasi (ditampilkan di README)
 ├── package.json
 └── README.md
 ```
