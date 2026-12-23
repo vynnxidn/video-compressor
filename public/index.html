@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Compressor — Kecilin Video, Tetap Ada Suara</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: #0f1115; color: #e8eaed; min-height: 100vh; display: flex; justify-content: center; padding: 24px 16px 48px; }
+  .wrap { width: 100%; max-width: 640px; }
+  h1 { font-size: 26px; text-align: center; margin-bottom: 6px; }
+  .sub { text-align: center; color: #9aa0a6; font-size: 14px; margin-bottom: 24px; }
+  .drop { border: 2px dashed #3c4043; border-radius: 16px; padding: 40px 20px; text-align: center; cursor: pointer; transition: .15s; background: #171a21; }
+  .drop:hover, .drop.over { border-color: #8ab4f8; background: #1c2333; }
+  .drop .icon { font-size: 44px; margin-bottom: 10px; }
+  .drop p { color: #9aa0a6; font-size: 14px; margin-top: 6px; }
+  .drop .fname { color: #e8eaed; font-weight: 600; word-break: break-all; }
+  input[type=file] { display: none; }
+  .group { margin-top: 20px; }
+  .group label.title { display: block; font-size: 13px; font-weight: 600; color: #9aa0a6; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .card { border: 1.5px solid #3c4043; border-radius: 12px; padding: 14px 10px; text-align: center; cursor: pointer; background: #171a21; transition: .15s; }
+  .card:hover { border-color: #8ab4f8; }
+  .card.selected { border-color: #8ab4f8; background: #1c2333; }
+  .card b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .card span { font-size: 12px; color: #9aa0a6; }
+  select { width: 100%; padding: 12px; border-radius: 10px; background: #171a21; color: #e8eaed; border: 1.5px solid #3c4043; font-size: 15px; }
+  button.go { width: 100%; margin-top: 22px; padding: 15px; border: none; border-radius: 12px; background: #8ab4f8; color: #0b1220; font-size: 16px; font-weight: 700; cursor: pointer; }
+  button.go:disabled { opacity: .45; cursor: not-allowed; }
+  button.go:hover:not(:disabled) { background: #aecbfa; }
+  .bar-wrap { margin-top: 22px; display: none; }
+  .bar { height: 12px; background: #262a33; border-radius: 99px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0%; background: #34d399; border-radius: 99px; transition: width .3s; }
+  .status { text-align: center; margin-top: 10px; font-size: 14px; color: #9aa0a6; }
+  .result { display: none; margin-top: 22px; background: #12241c; border: 1.5px solid #1f513f; border-radius: 14px; padding: 18px; text-align: center; }
+  .result .big { font-size: 22px; font-weight: 800; color: #34d399; margin-bottom: 8px; }
+  .result .detail { font-size: 14px; color: #c8d6cf; margin-bottom: 14px; line-height: 1.7; }
+  .result a.dl { display: inline-block; padding: 12px 26px; background: #34d399; color: #06281c; font-weight: 700; border-radius: 10px; text-decoration: none; }
+  .error { display: none; margin-top: 22px; background: #2b1620; border: 1.5px solid #6b2438; border-radius: 14px; padding: 16px; text-align: center; color: #f6b8c8; font-size: 14px; }
+  .sizes { display: flex; gap: 10px; justify-content: center; margin-bottom: 10px; font-size: 14px; }
+  .sizes div { background: #0d1522; padding: 8px 14px; border-radius: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 Kompres Video</h1>
+  <p class="sub">Upload video → jadi lebih ringan. Suara tetap aman, bro.</p>
+
+  <div class="drop" id="drop">
+    <div class="icon">📹</div>
+    <div id="dropText">Klik atau drop video di sini</div>
+    <p id="dropHint">MP4, MOV, MKV, WebM, AVI — maks 2 GB</p>
+  </div>
+  <input type="file" id="file" accept="video/*,.mkv,.avi">
+
+  <div class="group">
+    <label class="title">Level Kompresi</label>
+    <div class="cards" id="presets">
+      <div class="card" data-val="ringan"><b>Ringan</b><span>Kualitas bagus<br>agak kecil</span></div>
+      <div class="card selected" data-val="seimbang"><b>Seimbang</b><span>Rekomendasi<br>lebih kecil</span></div>
+      <div class="card" data-val="kecil"><b>Kecil Banget</b><span>Super ringan<br>kualitas turun</span></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <label class="title">Resolusi Maksimum</label>
+    <select id="resolution">
+      <option value="0">Original (nggak dikecilkan)</option>
+      <option value="1080" selected>1080p (Full HD)</option>
+      <option value="720">720p (HD)</option>
+      <option value="480">480p (SD — paling kecil)</option>
+    </select>
+  </div>
+
+  <button class="go" id="go" disabled>Kompres Sekarang 🚀</button>
+
+  <div class="bar-wrap" id="barWrap">
+    <div class="bar"><div id="barFill"></div></div>
+    <div class="status" id="status">Menyiapkan...</div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="big" id="savedText"></div>
+    <div class="sizes">
+      <div>Sebelum: <b id="beforeSize"></b></div>
+      <div>Sesudah: <b id="afterSize"></b></div>
+    </div>
+    <div class="detail" id="resultDetail"></div>
+    <a class="dl" id="downloadBtn" href="#" download>⬇️ Download Video</a>
+  </div>
+
+  <div class="error" id="errorBox"></div>
+</div>
+
+<script>
+let selectedFile = null;
+let preset = 'seimbang';
+
+const drop = document.getElementById('drop');
+const fileInput = document.getElementById('file');
+const dropText = document.getElementById('dropText');
+const goBtn = document.getElementById('go');
+
+function fmt(bytes) {
+  if (!bytes && bytes !== 0) return '-';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let i = 0, n = bytes;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return n.toFixed(i === 0 ? 0 : 1) + ' ' + units[i];
+}
+
+function setFile(file) {
+  if (!file) return;
+  selectedFile = file;
+  dropText.innerHTML = '<span class="fname">🎞️ ' + file.name + '</span><br>' + fmt(file.size) + ' — klik buat ganti';
+  goBtn.disabled = false;
+  hideResult(); hideError();
+}
+
+drop.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', ev => setFile(ev.dataTransfer.files[0]));
+
+document.getElementById('presets').addEventListener('click', e => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  preset = card.dataset.val;
+});
+
+function hideResult() { document.getElementById('result').style.display = 'none'; }
+function hideError() { document.getElementById('errorBox').style.display = 'none'; }
+function showError(msg) {
+  const b = document.getElementById('errorBox');
+  b.textContent = '❌ ' + msg; b.style.display = 'block';
+}
+
+goBtn.addEventListener('click', async () => {
+  if (!selectedFile) return;
+  hideResult(); hideError();
+  goBtn.disabled = true;
+  const barWrap = document.getElementById('barWrap');
+  const barFill = document.getElementById('barFill');
+  const status = document.getElementById('status');
+  barWrap.style.display = 'block';
+  barFill.style.width = '2%';
+  status.textContent = 'Uploading...';
+
+  const fd = new FormData();
+  fd.append('video', selectedFile);
+  fd.append('preset', preset);
+  fd.append('resolution', document.getElementById('resolution').value);
+
+  try {
+    const res = await fetch('/api/compress', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Upload gagal');
+    status.textContent = 'Sedang dikompres... (suara tetap dipertahankan 🔊)';
+
+    const timer = setInterval(async () => {
+      try {
+        const r = await fetch('/api/jobs/' + data.jobId);
+        const job = await r.json();
+        barFill.style.width = job.progress + '%';
+        status.textContent = 'Mengompres... ' + job.progress + '%';
+
+        if (job.status === 'done') {
+          clearInterval(timer);
+          barFill.style.width = '100%';
+          status.textContent = 'Selesai!';
+          document.getElementById('savedText').textContent =
+            job.savedPercent > 0 ? 'Hemat ' + job.savedPercent + '% 🎉' : 'Selesai dikompres';
+          document.getElementById('beforeSize').textContent = fmt(job.originalSize);
+          document.getElementById('afterSize').textContent = fmt(job.outputSize);
+          document.getElementById('resultDetail').innerHTML =
+            'Resolusi asli: ' + (job.resolution || '-') +
+            (job.hasAudio ? '<br>🔊 Suara: dipertahankan (AAC stereo)' : '<br>Video ini memang tidak ada suaranya');
+          document.getElementById('downloadBtn').href = '/api/download/' + encodeURIComponent(job.outputName);
+          document.getElementById('result').style.display = 'block';
+          goBtn.disabled = false;
+        } else if (job.status === 'error') {
+          clearInterval(timer);
+          status.textContent = 'Gagal 😢';
+          showError(job.error || 'FFmpeg gagal memproses video ini');
+          goBtn.disabled = false;
+        }
+      } catch (_) { /* abaikan, coba lagi interval berikutnya */ }
+    }, 800);
+  } catch (e) {
+    status.textContent = 'Gagal 😢';
+    showError(e.message);
+    goBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
